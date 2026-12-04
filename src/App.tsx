@@ -84,6 +84,21 @@ export const App: React.FC = () => {
     );
   }
 
+  // Standalone, stable URLs for the Play Store listing's privacy policy field
+  // and in-app links - these must work as direct deep links, not just as
+  // modals gated behind a button click on the homepage.
+  const isPrivacyPage =
+    currentPath === '/privacy' || currentPath === '/privacy/' || currentPath === '/privacy-policy';
+  const isTermsPage =
+    currentPath === '/terms' || currentPath === '/terms/' || currentPath === '/terms-of-service';
+
+  if (isPrivacyPage) {
+    return <PrivacyPolicyModal isOpen={true} onClose={() => navigateTo('/')} />;
+  }
+  if (isTermsPage) {
+    return <TermsModal isOpen={true} onClose={() => navigateTo('/')} />;
+  }
+
   const toggleFaq = (index: number) => {
     setOpenFaqIndex(openFaqIndex === index ? null : index);
   };
