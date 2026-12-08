@@ -189,4 +189,13 @@ export const adminApi = {
     });
     return handleResponse(res);
   },
+
+  // Ad Event Tracking (test/simulation trigger)
+  async trackAdEvent(triggerAction: string, adUnitType: string): Promise<{ success: boolean; message: string }> {
+    const res = await authFetch(`${API_BASE}/admin/ads/track`, {
+      method: 'POST',
+      body: JSON.stringify({ triggerAction, adUnitType }),
+    });
+    return handleResponse(res);
+  },
 };

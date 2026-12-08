@@ -39,32 +39,17 @@ export const DashboardOverview: React.FC<Props> = ({ analytics, loading }) => {
     );
   }
 
-  const data = analytics || {
-    totalUsers: 14,
-    activeBookings: 2,
-    totalBookingRevenue: 480.0,
-    totalAdsImpressions: 148,
-    estimatedAdsRevenue: 28.5,
-    serverUptimePercent: 99.98,
-    cloudCostEstimatedMonthly: 0.0,
-    triggerBreakdown: [
-      { action: 'RC_SEARCH', count: 68, revenue: 14.8 },
-      { action: 'ADD_VEHICLE', count: 42, revenue: 10.5 },
-      { action: 'FASTAG_CHECK', count: 24, revenue: 2.4 },
-      { action: 'CHALLAN_CHECK', count: 14, revenue: 0.8 },
-    ],
-    chartData: [
-      { date: 'Mon', users: 8, bookings: 4, adImpressions: 18, adRevenue: 2.2 },
-      { date: 'Tue', users: 9, bookings: 8, adImpressions: 26, adRevenue: 3.5 },
-      { date: 'Wed', users: 11, bookings: 12, adImpressions: 34, adRevenue: 5.1 },
-      { date: 'Thu', users: 12, bookings: 15, adImpressions: 42, adRevenue: 6.8 },
-      { date: 'Fri', users: 13, bookings: 19, adImpressions: 48, adRevenue: 7.9 },
-      { date: 'Sat', users: 14, bookings: 24, adImpressions: 56, adRevenue: 9.4 },
-      { date: 'Sun', users: 14, bookings: 26, adImpressions: 68, adRevenue: 11.2 },
-    ],
-  };
+  if (!analytics) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[400px] gap-3 text-slate-400">
+        <AlertTriangle className="w-8 h-8 text-amber-400" />
+        <p className="text-sm">Couldn't load live analytics. Try refreshing.</p>
+      </div>
+    );
+  }
 
-  const maxImpressions = Math.max(...data.chartData.map((d) => d.adImpressions), 1);
+  const data = analytics;
+  const maxUsers = Math.max(...data.chartData.map((d) => d.users), 1);
 
   return (
     <div className="space-y-8 animate-fadeIn">
@@ -91,8 +76,8 @@ export const DashboardOverview: React.FC<Props> = ({ analytics, loading }) => {
         </div>
       </div>
 
-      {/* 4 Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {/* Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {/* Total Users */}
         <div className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition">
           <div className="flex items-center justify-between mb-4">
@@ -102,8 +87,47 @@ export const DashboardOverview: React.FC<Props> = ({ analytics, loading }) => {
             </div>
           </div>
           <div className="text-3xl font-extrabold text-white tracking-tight font-mono">{data.totalUsers}</div>
+        </div>
+
+        {/* Active Bookings */}
+        <div className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition">
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Active Bookings</span>
+            <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+              <TrendingUp className="w-5 h-5" />
+            </div>
+          </div>
+          <div className="text-3xl font-extrabold text-white tracking-tight font-mono">{data.activeBookings}</div>
+          <div className="mt-2 flex items-center text-xs text-amber-400 font-medium">
+            <span>Gross Revenue: ₹{data.totalBookingRevenue.toFixed(0)}</span>
+          </div>
+        </div>
+
+        {/* Registered Parkings */}
+        <div className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition">
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Registered Parkings</span>
+            <div className="w-9 h-9 rounded-xl bg-teal-500/10 text-teal-400 flex items-center justify-center">
+              <MapPin className="w-5 h-5" />
+            </div>
+          </div>
+          <div className="text-3xl font-extrabold text-white tracking-tight font-mono">{data.totalRegisteredSpots}</div>
+          <div className="mt-2 flex items-center text-xs text-teal-400 font-medium">
+            <span>{data.pendingSpots} pending approval</span>
+          </div>
+        </div>
+
+        {/* Active Parkings */}
+        <div className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition">
+          <div className="flex items-center justify-between mb-4">
+            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Active Parkings</span>
+            <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center">
+              <CheckCircle2 className="w-5 h-5" />
+            </div>
+          </div>
+          <div className="text-3xl font-extrabold text-white tracking-tight font-mono">{data.activeSpots}</div>
           <div className="mt-2 flex items-center text-xs text-blue-400 font-medium">
-            <span>+100% since Node.js migration</span>
+            <span>Live for driver bookings</span>
           </div>
         </div>
 
@@ -117,7 +141,7 @@ export const DashboardOverview: React.FC<Props> = ({ analytics, loading }) => {
           </div>
           <div className="text-3xl font-extrabold text-white tracking-tight font-mono">{data.totalAdsImpressions}</div>
           <div className="mt-2 flex items-center text-xs text-purple-400 font-medium">
-            <span>RC checks & vehicle additions</span>
+            <span>No ad events tracked yet</span>
           </div>
         </div>
 
@@ -132,23 +156,6 @@ export const DashboardOverview: React.FC<Props> = ({ analytics, loading }) => {
           </div>
           <div className="text-3xl font-extrabold text-emerald-400 tracking-tight font-mono">
             ₹{data.estimatedAdsRevenue.toFixed(2)}
-          </div>
-          <div className="mt-2 flex items-center text-xs text-emerald-300/80 font-medium">
-            <span>~₹0.15 eCPM average</span>
-          </div>
-        </div>
-
-        {/* Active Bookings */}
-        <div className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition">
-          <div className="flex items-center justify-between mb-4">
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Active Bookings</span>
-            <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
-              <TrendingUp className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="text-3xl font-extrabold text-white tracking-tight font-mono">{data.activeBookings}</div>
-          <div className="mt-2 flex items-center text-xs text-amber-400 font-medium">
-            <span>Gross Revenue: ₹{data.totalBookingRevenue.toFixed(0)}</span>
           </div>
         </div>
       </div>
@@ -293,15 +300,15 @@ export const DashboardOverview: React.FC<Props> = ({ analytics, loading }) => {
         <div className="lg:col-span-2 p-6 rounded-3xl bg-slate-900/90 border border-slate-800 space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-base font-bold text-white">7-Day Ads & User Activity Trend</h3>
-              <p className="text-xs text-slate-400 mt-0.5">Tracking mobile client ad triggers and active sessions</p>
+              <h3 className="text-base font-bold text-white">7-Day Signups & Bookings Trend</h3>
+              <p className="text-xs text-slate-400 mt-0.5">New users and bookings created each day</p>
             </div>
             <div className="flex items-center gap-4 text-xs font-mono">
               <div className="flex items-center gap-1.5 text-emerald-400">
-                <span className="w-3 h-3 rounded bg-emerald-500 inline-block" /> Ad Impressions
+                <span className="w-3 h-3 rounded bg-emerald-500 inline-block" /> New Users
               </div>
               <div className="flex items-center gap-1.5 text-blue-400">
-                <span className="w-3 h-3 rounded bg-blue-500 inline-block" /> App Users
+                <span className="w-3 h-3 rounded bg-blue-500 inline-block" /> New Bookings
               </div>
             </div>
           </div>
@@ -309,7 +316,7 @@ export const DashboardOverview: React.FC<Props> = ({ analytics, loading }) => {
           {/* Bar Chart Visualization */}
           <div className="h-48 flex items-end justify-between gap-3 pt-6 border-b border-slate-800/80 pb-3">
             {data.chartData.map((day, i) => {
-              const heightPercent = Math.max(15, Math.round((day.adImpressions / maxImpressions) * 100));
+              const heightPercent = Math.max(4, Math.round((day.users / maxUsers) * 100));
               return (
                 <div key={i} className="flex-1 flex flex-col items-center gap-2 group">
                   <div className="relative w-full flex items-end justify-center h-36">
@@ -319,8 +326,8 @@ export const DashboardOverview: React.FC<Props> = ({ analytics, loading }) => {
                     >
                       {/* Tooltip on Hover */}
                       <div className="absolute -top-10 left-1/2 -translate-x-1/2 hidden group-hover:flex flex-col items-center bg-slate-950 border border-slate-700 px-2 py-1 rounded text-[10px] text-white whitespace-nowrap z-20 pointer-events-none">
-                        <span>{day.adImpressions} views</span>
-                        <span className="text-emerald-400">₹{day.adRevenue}</span>
+                        <span>{day.users} new users</span>
+                        <span className="text-blue-400">{day.bookings} bookings</span>
                       </div>
                     </div>
                   </div>
@@ -328,21 +335,6 @@ export const DashboardOverview: React.FC<Props> = ({ analytics, loading }) => {
                 </div>
               );
             })}
-          </div>
-
-          <div className="grid grid-cols-3 gap-4 pt-2">
-            <div className="p-3 bg-slate-950/60 rounded-xl border border-slate-800">
-              <div className="text-[10px] text-slate-400 font-mono uppercase">Avg eCPM</div>
-              <div className="text-sm font-bold text-white font-mono mt-0.5">₹150.00 / 1k</div>
-            </div>
-            <div className="p-3 bg-slate-950/60 rounded-xl border border-slate-800">
-              <div className="text-[10px] text-slate-400 font-mono uppercase">Ad Fill Rate</div>
-              <div className="text-sm font-bold text-emerald-400 font-mono mt-0.5">99.4%</div>
-            </div>
-            <div className="p-3 bg-slate-950/60 rounded-xl border border-slate-800">
-              <div className="text-[10px] text-slate-400 font-mono uppercase">Sync Frequency</div>
-              <div className="text-sm font-bold text-purple-400 font-mono mt-0.5">Every 1 Hour</div>
-            </div>
           </div>
         </div>
 
@@ -353,36 +345,40 @@ export const DashboardOverview: React.FC<Props> = ({ analytics, loading }) => {
             <p className="text-xs text-slate-400 mt-0.5">Where ads are shown inside the mobile app</p>
           </div>
 
-          <div className="space-y-4">
-            {data.triggerBreakdown.map((item, idx) => {
-              const totalBreakdown = data.triggerBreakdown.reduce((acc, curr) => acc + curr.count, 0) || 1;
-              const percent = Math.round((item.count / totalBreakdown) * 100);
+          {data.triggerBreakdown.length > 0 ? (
+            <div className="space-y-4">
+              {data.triggerBreakdown.map((item, idx) => {
+                const totalBreakdown = data.triggerBreakdown.reduce((acc, curr) => acc + curr.count, 0) || 1;
+                const percent = Math.round((item.count / totalBreakdown) * 100);
 
-              const colorMap: Record<string, string> = {
-                RC_SEARCH: 'bg-emerald-500',
-                ADD_VEHICLE: 'bg-teal-500',
-                FASTAG_CHECK: 'bg-blue-500',
-                CHALLAN_CHECK: 'bg-amber-500',
-              };
+                const colorMap: Record<string, string> = {
+                  RC_SEARCH: 'bg-emerald-500',
+                  ADD_VEHICLE: 'bg-teal-500',
+                  FASTAG_CHECK: 'bg-blue-500',
+                  CHALLAN_CHECK: 'bg-amber-500',
+                };
 
-              return (
-                <div key={idx} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-mono text-slate-200 font-semibold">{item.action}</span>
-                    <span className="font-mono text-slate-400">
-                      {item.count} hits (₹{item.revenue.toFixed(2)})
-                    </span>
+                return (
+                  <div key={idx} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-mono text-slate-200 font-semibold">{item.action}</span>
+                      <span className="font-mono text-slate-400">
+                        {item.count} hits (₹{item.revenue.toFixed(2)})
+                      </span>
+                    </div>
+                    <div className="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-800">
+                      <div
+                        style={{ width: `${percent}%` }}
+                        className={`h-full ${colorMap[item.action] || 'bg-slate-400'} rounded-full transition-all duration-500`}
+                      />
+                    </div>
                   </div>
-                  <div className="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-800">
-                    <div
-                      style={{ width: `${percent}%` }}
-                      className={`h-full ${colorMap[item.action] || 'bg-slate-400'} rounded-full transition-all duration-500`}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="text-xs text-slate-500">No ad impressions have been tracked yet.</p>
+          )}
 
           <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300 space-y-1">
             <div className="font-semibold flex items-center gap-1.5">

@@ -36,9 +36,11 @@ export interface AdminAnalytics {
   totalUsers: number;
   activeBookings: number;
   totalBookingRevenue: number;
+  totalRegisteredSpots: number;
+  activeSpots: number;
+  pendingSpots: number;
   totalAdsImpressions: number;
   estimatedAdsRevenue: number;
-  serverUptimePercent: number;
   cloudCostEstimatedMonthly: number;
   triggerBreakdown: AdTriggerBreakdown[];
   chartData: ChartDayData[];

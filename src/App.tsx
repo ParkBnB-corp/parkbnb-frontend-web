@@ -26,6 +26,7 @@ import { PrivacyPolicyModal } from './components/PrivacyPolicyModal';
 import { TermsModal } from './components/TermsModal';
 import { DownloadModal } from './components/DownloadModal';
 import { DeleteAccountPage } from './components/DeleteAccountPage';
+import { AdminPanel } from './components/AdminPanel';
 
 export const App: React.FC = () => {
   const [activeShowcaseTab, setActiveShowcaseTab] = useState<'spots' | 'garage' | 'host'>('spots');
@@ -63,6 +64,22 @@ export const App: React.FC = () => {
       window.scrollTo(0, 0);
     }
   };
+
+  // The admin console controls real-world listing approvals, user roles, and
+  // broadcast notifications - it must never be reachable on the public,
+  // GitHub Pages-hosted domain, even though the page is technically public
+  // infrastructure. It only renders when the app itself is running locally.
+  const isLocalHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+  const isAdminRoute =
+    isLocalHost &&
+    (currentPath === '/admin' || currentPath === '/admin/' || currentPath.startsWith('/admin'));
+
+  if (isAdminRoute) {
+    return <AdminPanel />;
+  }
 
   const isDeleteAccount =
     currentPath === '/delete-account' ||
@@ -574,6 +591,9 @@ export const App: React.FC = () => {
                   <span>Weekly Direct Bank Payouts</span>
                 </div>
               </div>
+              <p className="text-xs text-slate-500 pt-1">
+                A one-time ₹100 registration fee applies when a host lists a new parking spot.
+              </p>
             </div>
 
             <div className="shrink-0 w-full lg:w-auto">

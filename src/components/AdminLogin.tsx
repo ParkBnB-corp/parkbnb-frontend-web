@@ -7,7 +7,7 @@ interface Props {
 }
 
 export const AdminLogin: React.FC<Props> = ({ onLoginSuccess }) => {
-  const [phoneNumber, setPhoneNumber] = useState('9876543210');
+  const [phoneNumber, setPhoneNumber] = useState('9000000001');
   const [otp, setOtp] = useState('');
   const [step, setStep] = useState<'PHONE' | 'OTP'>('PHONE');
   const [loading, setLoading] = useState(false);
@@ -92,7 +92,7 @@ export const AdminLogin: React.FC<Props> = ({ onLoginSuccess }) => {
                   type="tel"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  placeholder="9876543210"
+                  placeholder="9000000001"
                   required
                   className="w-full bg-slate-950 border border-slate-700/80 rounded-xl pl-14 pr-4 py-3 text-white placeholder-slate-500 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500"
                 />
@@ -106,7 +106,7 @@ export const AdminLogin: React.FC<Props> = ({ onLoginSuccess }) => {
               </div>
               <button
                 type="button"
-                onClick={() => setPhoneNumber('9876543210')}
+                onClick={() => setPhoneNumber('9000000001')}
                 className="text-xs text-emerald-400 hover:text-emerald-300 font-medium underline underline-offset-2"
               >
                 Use Super Admin

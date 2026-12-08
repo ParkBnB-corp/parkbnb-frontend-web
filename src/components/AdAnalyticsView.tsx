@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { DollarSign, Eye, ExternalLink, HelpCircle, CheckCircle2, ShieldCheck, PlayCircle, Layers, ArrowUpRight } from 'lucide-react';
 import { AdminAnalytics } from '../types';
+import { adminApi } from '../services/adminApi';
 
 interface Props {
   analytics: AdminAnalytics | null;
@@ -13,13 +14,8 @@ export const AdAnalyticsView: React.FC<Props> = ({ analytics }) => {
   const simulateAdImpression = async (action: string, adUnitType: string) => {
     setTestingTrigger(true);
     try {
-      const res = await fetch('http://localhost:8080/api/v1/admin/ads/track', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ triggerAction: action, adUnitType }),
-      });
-      const data = await res.json();
-      setTestResult(`Ad tracked! ID: ${data.eventId} (+₹${data.estimatedRevenue})`);
+      await adminApi.trackAdEvent(action, adUnitType);
+      setTestResult('Ad impression tracked (no revenue is recorded - ad analytics are not stored yet).');
       setTimeout(() => setTestResult(null), 4000);
     } catch (e: any) {
       setTestResult(`Error: ${e.message}`);
