@@ -1,0 +1,11 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.parkbnb.space",
+      "sha256_cert_fingerprints":
+        ["93:19:C4:82:21:C7:14:3A:BB:4E:90:4E:14:CD:B3:FA:F1:9B:21:C3:BB:BA:CA:6F:5B:15:25:AD:D5:6F:C7:FC"]
+    }
+  }
+]
