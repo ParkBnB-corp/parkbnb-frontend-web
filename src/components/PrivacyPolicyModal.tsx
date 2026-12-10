@@ -141,6 +141,8 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({ isOpen, 
             <p className="text-xs text-slate-400">
               <strong>Grievance Officer:</strong> Manak Wadhwa<br />
               <strong>Entity:</strong> ParkBnB India (Sole Proprietorship)<br />
+              <strong>Proprietor Name:</strong> Anupma W/O Vinod Kumar<br />
+              <strong>Phone Number:</strong> 8950800874<br />
               <strong>Support Email:</strong> <a href="mailto:support@parkbnb.space" className="text-emerald-400 hover:underline">support@parkbnb.space</a> (We reply within 24 hours)<br />
               <strong>Registered Office:</strong> JLPL Galaxy Heights, Mohali, Punjab 140308, India.<br />
               <strong>Account Deletion:</strong> <a href="/delete-account" className="text-emerald-400 hover:underline">https://www.parkbnb.space/delete-account</a>
