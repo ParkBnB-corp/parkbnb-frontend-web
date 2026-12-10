@@ -26,6 +26,7 @@ import { PrivacyPolicyModal } from './components/PrivacyPolicyModal';
 import { TermsModal } from './components/TermsModal';
 import { DownloadModal } from './components/DownloadModal';
 import { DeleteAccountPage } from './components/DeleteAccountPage';
+import { RegisterPage } from './components/RegisterPage';
 import { AdminPanel } from './components/AdminPanel';
 
 export const App: React.FC = () => {
@@ -101,6 +102,13 @@ export const App: React.FC = () => {
     );
   }
 
+  const isRegisterRoute =
+    currentPath === '/register' || currentPath === '/register/' || currentPath.startsWith('/register');
+
+  if (isRegisterRoute) {
+    return <RegisterPage onBackToHome={() => navigateTo('/')} />;
+  }
+
   // /privacy and /terms are served as genuinely static files (public/privacy,
   // public/terms) - not SPA routes - so Google's compliance crawler (which
   // doesn't execute JS) sees real content instead of an empty React shell.
@@ -168,6 +176,13 @@ export const App: React.FC = () => {
 
           {/* Action CTAs */}
           <div className="flex items-center gap-3">
+            <button
+              onClick={() => navigateTo('/register')}
+              className="hidden sm:flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-750 text-white font-bold text-xs transition-all"
+            >
+              <Sparkles className="w-4 h-4 text-emerald-400" />
+              <span>Register</span>
+            </button>
             <button
               onClick={() => setIsDownloadOpen(true)}
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all shadow-lg shadow-emerald-500/25 active:scale-95"
