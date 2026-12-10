@@ -177,13 +177,6 @@ export const App: React.FC = () => {
           {/* Action CTAs */}
           <div className="flex items-center gap-3">
             <button
-              onClick={() => navigateTo('/register')}
-              className="hidden sm:flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-750 text-white font-bold text-xs transition-all"
-            >
-              <Sparkles className="w-4 h-4 text-emerald-400" />
-              <span>Register</span>
-            </button>
-            <button
               onClick={() => setIsDownloadOpen(true)}
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all shadow-lg shadow-emerald-500/25 active:scale-95"
             >
@@ -240,6 +233,14 @@ export const App: React.FC = () => {
               <span>List Your Empty Bay (Earn ₹15k/mo)</span>
               <ArrowRight className="w-4 h-4 text-slate-400" />
             </a>
+
+            <button
+              onClick={() => navigateTo('/register')}
+              className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-transparent hover:bg-slate-900 border border-slate-750 text-white font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2"
+            >
+              <Sparkles className="w-5 h-5 text-emerald-400" />
+              <span>Register for Early Access</span>
+            </button>
           </div>
 
           {/* Store Availability Pill */}
