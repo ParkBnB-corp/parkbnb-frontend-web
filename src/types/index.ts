@@ -106,3 +106,8 @@ export interface AdminSpot {
   blockedDates?: string[];
   createdAt: string;
 }
+
+export interface AppVersionConfig {
+  minSupportedVersionCode: number;
+  latestVersionCode: number;
+}

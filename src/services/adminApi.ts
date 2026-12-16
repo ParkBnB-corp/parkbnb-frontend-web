@@ -1,4 +1,4 @@
-import { AdminAnalytics, AdminUser, FeatureFlags, BroadcastNotificationPayload, BroadcastHistoryItem, AdminSpot } from '../types';
+import { AdminAnalytics, AdminUser, FeatureFlags, BroadcastNotificationPayload, BroadcastHistoryItem, AdminSpot, AppVersionConfig } from '../types';
 
 const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8080') + '/api/v1';
 
@@ -195,6 +195,24 @@ export const adminApi = {
     const res = await authFetch(`${API_BASE}/admin/ads/track`, {
       method: 'POST',
       body: JSON.stringify({ triggerAction, adUnitType }),
+    });
+    return handleResponse(res);
+  },
+
+  // App Update Gating (Play In-App Update: min supported vs latest version code)
+  async getAppVersionConfig(platform: 'ANDROID' | 'IOS' = 'ANDROID'): Promise<AppVersionConfig> {
+    const res = await authFetch(`${API_BASE}/admin/app-version/config?platform=${platform}`);
+    return handleResponse<AppVersionConfig>(res);
+  },
+
+  async updateAppVersionConfig(
+    platform: 'ANDROID' | 'IOS',
+    minSupportedVersionCode: number,
+    latestVersionCode: number
+  ): Promise<{ success: boolean }> {
+    const res = await authFetch(`${API_BASE}/admin/app-version/config`, {
+      method: 'POST',
+      body: JSON.stringify({ platform, minSupportedVersionCode, latestVersionCode }),
     });
     return handleResponse(res);
   },

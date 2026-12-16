@@ -6,10 +6,11 @@ import { UserManagementTable } from './UserManagementTable';
 import { AdAnalyticsView } from './AdAnalyticsView';
 import { SpotApprovalsView } from './SpotApprovalsView';
 import { BroadcastNotificationView } from './BroadcastNotificationView';
+import { AppUpdateSettingsView } from './AppUpdateSettingsView';
 import { adminApi } from '../services/adminApi';
 import { AdminAnalytics, AdminUser } from '../types';
 
-type Tab = 'overview' | 'users' | 'ads' | 'notifications' | 'approvals';
+type Tab = 'overview' | 'users' | 'ads' | 'notifications' | 'approvals' | 'app-update';
 
 export const AdminPanel: React.FC = () => {
   const [adminUser, setAdminUser] = useState<any | null>(() => {
@@ -78,6 +79,7 @@ export const AdminPanel: React.FC = () => {
         {activeTab === 'ads' && <AdAnalyticsView analytics={analytics} />}
         {activeTab === 'approvals' && <SpotApprovalsView />}
         {activeTab === 'notifications' && <BroadcastNotificationView users={users} />}
+        {activeTab === 'app-update' && <AppUpdateSettingsView />}
       </main>
     </div>
   );

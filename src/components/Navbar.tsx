@@ -1,9 +1,9 @@
 import React from 'react';
-import { ShieldCheck, LogOut, RefreshCw, BarChart3, Users, DollarSign, Layers, Bell, CheckSquare } from 'lucide-react';
+import { ShieldCheck, LogOut, RefreshCw, BarChart3, Users, DollarSign, Layers, Bell, CheckSquare, ArrowUpCircle } from 'lucide-react';
 
 interface Props {
-  activeTab: 'overview' | 'users' | 'ads' | 'notifications' | 'approvals';
-  setActiveTab: (tab: 'overview' | 'users' | 'ads' | 'notifications' | 'approvals') => void;
+  activeTab: 'overview' | 'users' | 'ads' | 'notifications' | 'approvals' | 'app-update';
+  setActiveTab: (tab: 'overview' | 'users' | 'ads' | 'notifications' | 'approvals' | 'app-update') => void;
   adminUser: any;
   onLogout: () => void;
   onRefresh: () => void;
@@ -98,6 +98,18 @@ export const Navbar: React.FC<Props> = ({
               >
                 <Bell className="w-4 h-4" />
                 <span>Broadcast Notifications</span>
+              </button>
+
+              <button
+                onClick={() => setActiveTab('app-update')}
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition ${
+                  activeTab === 'app-update'
+                    ? 'bg-slate-800 text-emerald-400 shadow-sm'
+                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                }`}
+              >
+                <ArrowUpCircle className="w-4 h-4 text-sky-400" />
+                <span>App Update</span>
               </button>
             </nav>
           </div>
