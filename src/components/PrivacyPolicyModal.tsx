@@ -23,7 +23,7 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({ isOpen, 
             </div>
             <div>
               <h2 className="text-xl font-bold text-white">Privacy Policy</h2>
-              <p className="text-xs text-slate-400">ParkBnB India • Last updated: November 2026</p>
+              <p className="text-xs text-slate-400">ParkBnB India • Last updated: December 2026</p>
             </div>
           </div>
           <button
@@ -66,10 +66,13 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({ isOpen, 
                 <strong>Precise & Approximate Location:</strong> With your explicit permission, we collect GPS coordinates to discover nearby parking spots, calculate walking distance, and provide turn-by-turn navigation to reserved bays. Location is processed in real time and is never sold.
               </li>
               <li>
-                <strong>Vehicle Data:</strong> Registration plate numbers and vehicle profiles entered by you to manage your virtual garage and identify your vehicle at reserved parking spots.
+                <strong>Vehicle Data:</strong> Registration plate numbers and vehicle profiles entered by you to manage your virtual garage, identify your vehicle at reserved parking spots, and look up government traffic challans (fines) associated with your vehicle.
               </li>
               <li>
                 <strong>Transaction Data:</strong> Parking booking records, bay reservations, gate pass QR tokens, and PhonePe payment transaction references (we do not store raw credit card numbers or UPI PINs).
+              </li>
+              <li>
+                <strong>Toll Route & Trip Data:</strong> Origin and destination locations you enter in the Toll Planner, used to calculate toll costs and route alternatives. These route results (including toll amounts and nearby speed-camera locations) may be cached on our servers for up to 6 months to avoid repeated lookups and reduce costs, but are not linked to your personal identity.
               </li>
               <li>
                 <strong>Host Information:</strong> Parking bay photographs, address, clearance height, and payout wallet identifiers if you register as a host.
@@ -115,8 +118,11 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({ isOpen, 
             </p>
             <ul className="list-disc pl-5 space-y-1 text-slate-300 text-xs">
               <li><strong>PhonePe & Banking Partners:</strong> For processing digital UPI/card payments.</li>
-              <li><strong>Google Maps Platform:</strong> For map rendering and geographic routing.</li>
-              <li><strong>Google AdMob:</strong> For non-personalized sponsored banner and interstitial alerts in free tiers.</li>
+              <li><strong>Google Maps Platform:</strong> For map rendering, geographic routing, and toll estimation.</li>
+              <li><strong>Google AdMob:</strong> For non-personalized sponsored banner, interstitial, and rewarded-video alerts in free tiers, including to unlock optional features like the Toll Planner's map view.</li>
+              <li><strong>Government ULIP Platform (National Informatics Centre / NICDC):</strong> Your vehicle registration number, only when you choose to check e-Challan dues, to retrieve official government traffic fine records. We do not process challan payments ourselves - you are redirected to the official Parivahan portal to pay.</li>
+              <li><strong>OpenStreetMap (community mapping data):</strong> Route coordinates are sent to display publicly reported speed-camera locations along your planned route. No personal or account data is sent to OpenStreetMap.</li>
+              <li><strong>WhatsApp (Meta Platforms, Inc.):</strong> To deliver one-time passwords for login verification, including an optional "zero-tap" autofill capability that shares your device's app signature with WhatsApp so it can verify which app the code is for.</li>
             </ul>
           </section>
 

@@ -117,9 +117,10 @@ export const adminApi = {
     return handleResponse<AdminAnalytics>(res);
   },
 
-  // Users
-  async getUsers(): Promise<AdminUser[]> {
-    const res = await authFetch(`${API_BASE}/admin/users`);
+  // Users - always requires a search term (phone, email or name); the backend
+  // returns [] for anything shorter than 2 chars rather than the full table.
+  async getUsers(query: string): Promise<AdminUser[]> {
+    const res = await authFetch(`${API_BASE}/admin/users?q=${encodeURIComponent(query)}`);
     return handleResponse<AdminUser[]>(res);
   },
 

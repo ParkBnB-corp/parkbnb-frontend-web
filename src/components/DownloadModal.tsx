@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Smartphone, Download, ShieldCheck, CheckCircle2, ArrowRight } from 'lucide-react';
+import { X, Smartphone, ShieldCheck, ArrowRight } from 'lucide-react';
 
 interface DownloadModalProps {
   isOpen: boolean;
@@ -37,7 +37,12 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose })
         {/* Content */}
         <div className="p-6 space-y-6">
           {/* Google Play Store Card */}
-          <div className="p-4 bg-slate-800/60 border border-slate-700/60 rounded-2xl flex items-center justify-between gap-4">
+          <a
+            href="https://play.google.com/store/apps/details?id=com.parkbnb.space"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="p-4 bg-emerald-950/20 border border-emerald-500/30 rounded-2xl flex items-center justify-between gap-4 hover:bg-emerald-950/30 transition-colors"
+          >
             <div className="flex items-center gap-3.5">
               <div className="w-12 h-12 rounded-xl bg-slate-950 flex items-center justify-center border border-slate-700/50">
                 <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none">
@@ -49,41 +54,14 @@ export const DownloadModal: React.FC<DownloadModalProps> = ({ isOpen, onClose })
               </div>
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                  Google Play Review
+                  Live Now
                 </span>
                 <p className="font-semibold text-white text-sm mt-0.5">Google Play Store</p>
-                <p className="text-xs text-slate-400">Under official Play Store review</p>
+                <p className="text-xs text-slate-400">Get ParkBnB India from the Play Store</p>
               </div>
             </div>
-            <span className="text-xs font-semibold px-3 py-1.5 bg-slate-700/60 text-slate-300 rounded-xl border border-slate-600/50">
-              Coming Soon
-            </span>
-          </div>
-
-          {/* Direct APK Release Card */}
-          <div className="p-4 bg-emerald-950/20 border border-emerald-500/30 rounded-2xl space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Download className="w-4 h-4 text-emerald-400" />
-                <span className="text-xs font-bold text-emerald-300 uppercase tracking-wider">
-                  Direct Release APK (v1.0.3)
-                </span>
-              </div>
-              <span className="text-[11px] font-mono text-slate-400">88 MB</span>
-            </div>
-            <p className="text-xs text-slate-300">
-              Download the standalone signed release APK immediately to experience live parking bay booking, QR gate pass check-in, and the host earnings hub.
-            </p>
-            <a
-              href="/ParkBnB-v1.0.3-Live.apk"
-              download="ParkBnB-v1.0.3-Live.apk"
-              className="w-full flex items-center justify-center gap-2 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs rounded-xl transition-all shadow-lg shadow-emerald-900/30"
-            >
-              <Download className="w-4 h-4" />
-              Download Live APK (v1.0.3)
-              <ArrowRight className="w-3.5 h-3.5" />
-            </a>
-          </div>
+            <ArrowRight className="w-4 h-4 text-emerald-400" />
+          </a>
 
           {/* Security Guarantee */}
           <div className="flex items-center gap-2.5 text-xs text-slate-400 justify-center">

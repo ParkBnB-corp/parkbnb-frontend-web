@@ -1,24 +1,51 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Search, Shield, User, ToggleLeft, ToggleRight, Check, X, Smartphone, Filter, AlertTriangle, Sparkles } from 'lucide-react';
 import { AdminUser } from '../types';
 import { adminApi } from '../services/adminApi';
 
-interface Props {
-  users: AdminUser[];
-  onRefresh: () => void;
-}
+const MIN_QUERY_LENGTH = 2;
 
-export const UserManagementTable: React.FC<Props> = ({ users, onRefresh }) => {
+export const UserManagementTable: React.FC = () => {
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<'ALL' | 'ADMIN' | 'USER'>('ALL');
   const [adsFilter, setAdsFilter] = useState<'ALL' | 'ENABLED' | 'DISABLED'>('ALL');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
   };
+
+  const runSearch = useCallback(async (query: string) => {
+    if (query.trim().length < MIN_QUERY_LENGTH) {
+      setUsers([]);
+      setHasSearched(false);
+      return;
+    }
+    setSearching(true);
+    try {
+      const results = await adminApi.getUsers(query.trim());
+      setUsers(results || []);
+    } catch (err: any) {
+      console.warn('[UserManagementTable] search error:', err?.message);
+      setUsers([]);
+    } finally {
+      setSearching(false);
+      setHasSearched(true);
+    }
+  }, []);
+
+  // Debounce - wait for the admin to stop typing before hitting the backend.
+  useEffect(() => {
+    const handle = setTimeout(() => runSearch(search), 400);
+    return () => clearTimeout(handle);
+  }, [search, runSearch]);
+
+  const onRefresh = () => runSearch(search);
 
   const handleToggleAds = async (user: AdminUser) => {
     const nextState = !user.adsEnabled;
@@ -66,22 +93,15 @@ export const UserManagementTable: React.FC<Props> = ({ users, onRefresh }) => {
     }
   };
 
-  // Filtering
+  // Role/Ads filters narrow the current (already server-searched) result set.
   const filteredUsers = users.filter((u) => {
-    const query = search.toLowerCase();
-    const matchesSearch =
-      u.name.toLowerCase().includes(query) ||
-      u.phoneNumber.toLowerCase().includes(query) ||
-      u.email.toLowerCase().includes(query) ||
-      u.id.toLowerCase().includes(query);
-
     const matchesRole = roleFilter === 'ALL' || u.role === roleFilter;
     const matchesAds =
       adsFilter === 'ALL' ||
       (adsFilter === 'ENABLED' && u.adsEnabled) ||
       (adsFilter === 'DISABLED' && !u.adsEnabled);
 
-    return matchesSearch && matchesRole && matchesAds;
+    return matchesRole && matchesAds;
   });
 
   return (
@@ -99,7 +119,7 @@ export const UserManagementTable: React.FC<Props> = ({ users, onRefresh }) => {
         <div>
           <h2 className="text-xl font-bold text-white tracking-tight">Super User & Ads Administration</h2>
           <p className="text-xs text-slate-400 mt-1">
-            Toggle Google AdMob display per user (synced on hourly token refresh) and control feature flags.
+            Search by phone, email or name to find a user, then toggle Google AdMob display (synced on hourly token refresh) and feature flags. Showing up to 50 matches.
           </p>
         </div>
 
@@ -111,7 +131,7 @@ export const UserManagementTable: React.FC<Props> = ({ users, onRefresh }) => {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search user, phone or email..."
+              placeholder="Search by phone number, email or name..."
               className="w-full bg-slate-900 border border-slate-800 rounded-xl pl-10 pr-4 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
             />
           </div>
@@ -155,7 +175,20 @@ export const UserManagementTable: React.FC<Props> = ({ users, onRefresh }) => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 text-slate-200">
-              {filteredUsers.length === 0 ? (
+              {!hasSearched && !searching ? (
+                <tr>
+                  <td colSpan={6} className="py-12 text-center text-slate-500">
+                    <Search className="w-5 h-5 mx-auto mb-2 text-slate-600" />
+                    Type a phone number, email or name above to find a user.
+                  </td>
+                </tr>
+              ) : searching ? (
+                <tr>
+                  <td colSpan={6} className="py-12 text-center text-slate-500">
+                    Searching…
+                  </td>
+                </tr>
+              ) : filteredUsers.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-slate-500">
                     No users matching criteria.

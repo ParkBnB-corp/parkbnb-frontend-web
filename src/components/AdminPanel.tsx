@@ -8,7 +8,7 @@ import { SpotApprovalsView } from './SpotApprovalsView';
 import { BroadcastNotificationView } from './BroadcastNotificationView';
 import { AppUpdateSettingsView } from './AppUpdateSettingsView';
 import { adminApi } from '../services/adminApi';
-import { AdminAnalytics, AdminUser } from '../types';
+import { AdminAnalytics } from '../types';
 
 type Tab = 'overview' | 'users' | 'ads' | 'notifications' | 'approvals' | 'app-update';
 
@@ -25,18 +25,13 @@ export const AdminPanel: React.FC = () => {
 
   const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [analytics, setAnalytics] = useState<AdminAnalytics | null>(null);
-  const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [analyticsRes, usersRes] = await Promise.all([
-        adminApi.getAnalytics(),
-        adminApi.getUsers(),
-      ]);
+      const analyticsRes = await adminApi.getAnalytics();
       setAnalytics(analyticsRes);
-      setUsers(usersRes || []);
     } catch (err: any) {
       console.warn('[AdminPanel] Failed to load admin data:', err?.message);
     } finally {
@@ -56,7 +51,6 @@ export const AdminPanel: React.FC = () => {
     localStorage.removeItem('parkbnb_admin_user');
     setAdminUser(null);
     setAnalytics(null);
-    setUsers([]);
   };
 
   if (!adminUser) {
@@ -75,10 +69,10 @@ export const AdminPanel: React.FC = () => {
       />
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {activeTab === 'overview' && <DashboardOverview analytics={analytics} loading={loading} />}
-        {activeTab === 'users' && <UserManagementTable users={users} onRefresh={loadData} />}
+        {activeTab === 'users' && <UserManagementTable />}
         {activeTab === 'ads' && <AdAnalyticsView analytics={analytics} />}
         {activeTab === 'approvals' && <SpotApprovalsView />}
-        {activeTab === 'notifications' && <BroadcastNotificationView users={users} />}
+        {activeTab === 'notifications' && <BroadcastNotificationView totalUsers={analytics?.totalUsers ?? 0} />}
         {activeTab === 'app-update' && <AppUpdateSettingsView />}
       </main>
     </div>

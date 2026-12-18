@@ -15,13 +15,13 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { adminApi } from '../services/adminApi';
-import { BroadcastHistoryItem, AdminUser } from '../types';
+import { BroadcastHistoryItem } from '../types';
 
 interface Props {
-  users: AdminUser[];
+  totalUsers: number;
 }
 
-export const BroadcastNotificationView: React.FC<Props> = ({ users }) => {
+export const BroadcastNotificationView: React.FC<Props> = ({ totalUsers }) => {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [category, setCategory] = useState<'SYSTEM' | 'BOOKING' | 'HOST' | 'REWARDS'>('SYSTEM');
@@ -32,7 +32,7 @@ export const BroadcastNotificationView: React.FC<Props> = ({ users }) => {
   const [history, setHistory] = useState<BroadcastHistoryItem[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
 
-  const activeCount = users.length > 0 ? users.length : 142;
+  const activeCount = totalUsers > 0 ? totalUsers : 142;
 
   const fetchHistory = async () => {
     setLoadingHistory(true);

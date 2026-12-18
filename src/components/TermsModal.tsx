@@ -23,7 +23,7 @@ export const TermsModal: React.FC<TermsModalProps> = ({ isOpen, onClose }) => {
             </div>
             <div>
               <h2 className="text-xl font-bold text-white">Terms & Conditions</h2>
-              <p className="text-xs text-slate-400">ParkBnB India • Last updated: November 2026</p>
+              <p className="text-xs text-slate-400">ParkBnB India • Last updated: December 2026</p>
             </div>
           </div>
           <button
@@ -88,7 +88,7 @@ export const TermsModal: React.FC<TermsModalProps> = ({ isOpen, onClose }) => {
               4. Cancellations & Refunds
             </h3>
             <p>
-              Drivers may cancel reservations prior to the booking start time. Cancellations made 15 minutes before the start time are eligible for a 100% refund credited back to their ParkBnB wallet or original UPI payment method. Cancellations requested after the reservation time has commenced are non-refundable.
+              Drivers may cancel reservations at any time. Any refund due is calculated pro-rata based on unused booking time and is credited to the driver's ParkBnB Wallet only after the host reviews and approves the refund request - it is never automatic or guaranteed, and is never paid out to a bank/UPI account.
             </p>
           </section>
 
@@ -105,7 +105,17 @@ export const TermsModal: React.FC<TermsModalProps> = ({ isOpen, onClose }) => {
           <section className="space-y-3">
             <h3 className="text-base font-semibold text-white flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              6. Governing Law & Dispute Resolution
+              6. Toll Planner, e-Challan & Speed Camera Alerts
+            </h3>
+            <p className="text-xs text-slate-400">
+              These free, ad-supported tools are provided for informational convenience only and do not constitute legal or financial advice. Toll cost and route estimates are sourced from Google Routes API and may differ from the actual amount charged at a toll plaza. e-Challan (traffic fine) records are retrieved from the government's ULIP platform as-is; ParkBnB India does not control, verify, or guarantee the accuracy of government records, and challan payments are completed directly on the official Parivahan portal, not within our app. Speed camera locations are sourced from OpenStreetMap, a crowd-sourced community database, and may be incomplete, outdated, or inaccurate - drivers remain solely responsible for obeying posted speed limits and traffic laws regardless of whether an alert is shown.
+            </p>
+          </section>
+
+          <section className="space-y-3">
+            <h3 className="text-base font-semibold text-white flex items-center gap-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              7. Governing Law & Dispute Resolution
             </h3>
             <p>
               These terms shall be governed by and construed in accordance with the laws of the Republic of India. Any disputes arising out of or in connection with these terms shall be subject to the exclusive jurisdiction of the competent courts in Punjab, India.
@@ -115,7 +125,7 @@ export const TermsModal: React.FC<TermsModalProps> = ({ isOpen, onClose }) => {
           <section className="space-y-3">
             <h3 className="text-base font-semibold text-white flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              7. Customer Support & Account Closure
+              8. Customer Support & Account Closure
             </h3>
             <p className="text-xs text-slate-400">
               For platform inquiries, dispute reporting, or account closure requests, please email <a href="mailto:support@parkbnb.space" className="text-emerald-400 hover:underline">support@parkbnb.space</a>. We reply within 24 hours. To request account deletion and data closure, you may also visit our <a href="/delete-account" className="text-emerald-400 hover:underline">Account Deletion Page</a>.

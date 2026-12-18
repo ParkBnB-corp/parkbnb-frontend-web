@@ -132,7 +132,7 @@ export const App: React.FC = () => {
     },
     {
       q: 'What is the cancellation and refund policy?',
-      a: 'You can cancel any booking before the session start time for a 100% instant refund directly to your ParkBnB wallet or original UPI payment method.',
+      a: 'You can cancel any booking at any time. Any refund due is calculated pro-rata based on unused time and credited to your ParkBnB Wallet once the host approves the request - it is never automatic or guaranteed, and is never paid out to a bank/UPI account.',
     },
     {
       q: 'How does the digital Gate Pass QR code work?',
