@@ -143,9 +143,11 @@ export const DashboardOverview: React.FC<Props> = ({ analytics, loading }) => {
               <Eye className="w-5 h-5" />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-white tracking-tight font-mono">{data.totalAdsImpressions}</div>
+          <div className="text-3xl font-extrabold text-white tracking-tight font-mono">
+            {data.adRevenueDataAvailable ? data.totalAdsImpressions : '—'}
+          </div>
           <div className="mt-2 flex items-center text-xs text-purple-400 font-medium">
-            <span>No ad events tracked yet</span>
+            <span>{data.adRevenueDataAvailable ? 'This month, via AdMob' : 'AdMob API not connected yet'}</span>
           </div>
         </div>
 
@@ -159,7 +161,7 @@ export const DashboardOverview: React.FC<Props> = ({ analytics, loading }) => {
             </div>
           </div>
           <div className="text-3xl font-extrabold text-emerald-400 tracking-tight font-mono">
-            ₹{data.estimatedAdsRevenue.toFixed(2)}
+            {data.adRevenueDataAvailable ? `₹${data.estimatedAdsRevenue.toFixed(2)}` : 'Pending setup'}
           </div>
         </div>
       </div>

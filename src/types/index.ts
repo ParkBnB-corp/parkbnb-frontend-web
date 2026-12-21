@@ -41,6 +41,7 @@ export interface AdminAnalytics {
   pendingSpots: number;
   totalAdsImpressions: number;
   estimatedAdsRevenue: number;
+  adRevenueDataAvailable: boolean;
   cloudCostEstimatedMonthly: number;
   cloudCostDataAvailable: boolean;
   triggerBreakdown: AdTriggerBreakdown[];
