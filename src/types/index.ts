@@ -35,13 +35,14 @@ export interface ChartDayData {
 export interface AdminAnalytics {
   totalUsers: number;
   activeBookings: number;
-  totalBookingRevenue: number;
+  totalCommissionRevenue: number;
   totalRegisteredSpots: number;
   activeSpots: number;
   pendingSpots: number;
   totalAdsImpressions: number;
   estimatedAdsRevenue: number;
   cloudCostEstimatedMonthly: number;
+  cloudCostDataAvailable: boolean;
   triggerBreakdown: AdTriggerBreakdown[];
   chartData: ChartDayData[];
 }

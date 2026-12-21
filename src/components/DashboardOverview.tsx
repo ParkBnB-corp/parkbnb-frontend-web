@@ -71,7 +71,11 @@ export const DashboardOverview: React.FC<Props> = ({ analytics, loading }) => {
           </div>
           <div>
             <div className="text-[11px] text-slate-400 uppercase font-mono">Infra Monthly Cost</div>
-            <div className="text-sm font-bold text-emerald-400 font-mono">₹0.00 (Free Tier)</div>
+            <div className="text-sm font-bold text-emerald-400 font-mono">
+              {data.cloudCostDataAvailable
+                ? `₹${data.cloudCostEstimatedMonthly.toFixed(2)}`
+                : 'Pending export setup'}
+            </div>
           </div>
         </div>
       </div>
@@ -99,7 +103,7 @@ export const DashboardOverview: React.FC<Props> = ({ analytics, loading }) => {
           </div>
           <div className="text-3xl font-extrabold text-white tracking-tight font-mono">{data.activeBookings}</div>
           <div className="mt-2 flex items-center text-xs text-amber-400 font-medium">
-            <span>Gross Revenue: ₹{data.totalBookingRevenue.toFixed(0)}</span>
+            <span>Commission Revenue: ₹{data.totalCommissionRevenue.toFixed(0)}</span>
           </div>
         </div>
 
