@@ -28,6 +28,7 @@ import { DownloadModal } from './components/DownloadModal';
 import { DeleteAccountPage } from './components/DeleteAccountPage';
 import { RegisterPage } from './components/RegisterPage';
 import { AdminPanel } from './components/AdminPanel';
+import { SharedSpotPage } from './components/SharedSpotPage';
 
 export const App: React.FC = () => {
   const [activeShowcaseTab, setActiveShowcaseTab] = useState<'spots' | 'garage' | 'host'>('spots');
@@ -107,6 +108,17 @@ export const App: React.FC = () => {
 
   if (isRegisterRoute) {
     return <RegisterPage onBackToHome={() => navigateTo('/')} />;
+  }
+
+  // Shared-parking-spot links, e.g. /s/SPOT-ABC123 - see components/SharedSpotPage.
+  // Spot ids are uppercase (generateId() in the backend uppercases them), so
+  // this extracts the id from the raw, case-preserved pathname - not from
+  // `currentPath`, which is lowercased above for route matching.
+  const isSharedSpotRoute = currentPath.match(/^\/s\/([^/]+)\/?$/);
+  if (isSharedSpotRoute && typeof window !== 'undefined') {
+    const rawMatch = window.location.pathname.match(/^\/s\/([^/]+)\/?$/i);
+    const spotId = rawMatch ? rawMatch[1] : isSharedSpotRoute[1];
+    return <SharedSpotPage spotId={spotId} onBackToHome={() => navigateTo('/')} />;
   }
 
   // /privacy and /terms are served as genuinely static files (public/privacy,
