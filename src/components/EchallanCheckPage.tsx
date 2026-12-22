@@ -2,7 +2,11 @@ import React, { useState } from 'react';
 import { ArrowLeft, FileWarning, Search, ShieldCheck } from 'lucide-react';
 import { toolsApi, ToolsUser, ChallanRecord } from '../services/toolsApi';
 import { LoginModal } from './auth/LoginModal';
+import { SideAdLayout } from './ads/SideAdLayout';
 import { useSeoMeta } from '../hooks/useSeoMeta';
+
+const ADSENSE_SLOT_LEFT = (import.meta as any).env?.VITE_ADSENSE_SLOT_CHALLAN_LEFT || '';
+const ADSENSE_SLOT_RIGHT = (import.meta as any).env?.VITE_ADSENSE_SLOT_CHALLAN_RIGHT || '';
 
 interface Props {
   onBackToHome: () => void;
@@ -81,7 +85,8 @@ export const EchallanCheckPage: React.FC<Props> = ({ onBackToHome }) => {
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <main>
+       <SideAdLayout leftSlotId={ADSENSE_SLOT_LEFT} rightSlotId={ADSENSE_SLOT_RIGHT}>
         <div className="text-center mb-10">
           <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto mb-4">
             <FileWarning className="w-7 h-7 text-amber-400" />
@@ -151,6 +156,7 @@ export const EchallanCheckPage: React.FC<Props> = ({ onBackToHome }) => {
           Looking for a vehicle's registration details instead? Try our{' '}
           <a href="/vehicle-rc-check" className="text-emerald-400 hover:text-emerald-300 underline">Vehicle RC Check</a> page.
         </div>
+       </SideAdLayout>
       </main>
 
       {showLogin && (
