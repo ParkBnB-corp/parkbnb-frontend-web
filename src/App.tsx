@@ -30,6 +30,8 @@ import { RegisterPage } from './components/RegisterPage';
 import { AdminPanel } from './components/AdminPanel';
 import { SharedSpotPage } from './components/SharedSpotPage';
 import { ToolsPage } from './components/ToolsPage';
+import { VehicleRcCheckPage } from './components/VehicleRcCheckPage';
+import { EchallanCheckPage } from './components/EchallanCheckPage';
 
 export const App: React.FC = () => {
   const [activeShowcaseTab, setActiveShowcaseTab] = useState<'spots' | 'garage' | 'host'>('spots');
@@ -109,6 +111,16 @@ export const App: React.FC = () => {
 
   if (isRegisterRoute) {
     return <RegisterPage onBackToHome={() => navigateTo('/')} />;
+  }
+
+  const isVehicleRcRoute = currentPath === '/vehicle-rc-check' || currentPath === '/vehicle-rc-check/';
+  if (isVehicleRcRoute) {
+    return <VehicleRcCheckPage onBackToHome={() => navigateTo('/')} />;
+  }
+
+  const isEchallanRoute = currentPath === '/echallan-check' || currentPath === '/echallan-check/';
+  if (isEchallanRoute) {
+    return <EchallanCheckPage onBackToHome={() => navigateTo('/')} />;
   }
 
   const isToolsRoute = currentPath === '/tools' || currentPath === '/tools/' || currentPath.startsWith('/tools');
@@ -695,6 +707,20 @@ export const App: React.FC = () => {
 
             {/* Quick Links */}
             <div className="flex flex-wrap items-center justify-center gap-6 text-slate-400">
+              <a
+                href="/vehicle-rc-check"
+                onClick={(e) => { e.preventDefault(); navigateTo('/vehicle-rc-check'); }}
+                className="hover:text-white transition-colors"
+              >
+                Vehicle RC Check
+              </a>
+              <a
+                href="/echallan-check"
+                onClick={(e) => { e.preventDefault(); navigateTo('/echallan-check'); }}
+                className="hover:text-white transition-colors"
+              >
+                e-Challan Check
+              </a>
               <button onClick={() => setIsPrivacyOpen(true)} className="hover:text-white transition-colors">
                 Privacy Policy
               </button>
