@@ -15,16 +15,35 @@ interface Props {
 }
 
 type LoginTab = 'email' | 'whatsapp' | 'google';
+type OtpTab = 'email' | 'whatsapp';
+
+interface OtpFormState {
+  identifier: string;
+  otp: string;
+  otpSent: boolean;
+}
+
+const EMPTY_OTP_FORM: OtpFormState = { identifier: '', otp: '', otpSent: false };
 
 export const ToolsPage: React.FC<Props> = ({ onBackToHome }) => {
   const [user, setUser] = useState<ToolsUser | null>(() => toolsApi.getCurrentUser());
   const [tab, setTab] = useState<LoginTab>('email');
-  const [identifier, setIdentifier] = useState('');
-  const [otp, setOtp] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
+  // Keyed per login method, not per-render, so switching tabs to peek at
+  // Google (or just to compare) never wipes OTP progress already in flight
+  // on another tab - each of Email/WhatsApp remembers its own state.
+  const [otpForms, setOtpForms] = useState<Record<OtpTab, OtpFormState>>({
+    email: { ...EMPTY_OTP_FORM },
+    whatsapp: { ...EMPTY_OTP_FORM },
+  });
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const googleButtonRef = useRef<HTMLDivElement>(null);
+
+  const currentForm = tab === 'email' || tab === 'whatsapp' ? otpForms[tab] : EMPTY_OTP_FORM;
+  const updateCurrentForm = (patch: Partial<OtpFormState>) => {
+    if (tab !== 'email' && tab !== 'whatsapp') return;
+    setOtpForms((prev) => ({ ...prev, [tab]: { ...prev[tab], ...patch } }));
+  };
 
   // Google Identity Services - only needed once the user picks that tab.
   useEffect(() => {
@@ -67,24 +86,23 @@ export const ToolsPage: React.FC<Props> = ({ onBackToHome }) => {
     document.head.appendChild(script);
   }, [tab, user]);
 
-  const resetAuthForm = (nextTab: LoginTab) => {
+  const switchTab = (nextTab: LoginTab) => {
     setTab(nextTab);
-    setIdentifier('');
-    setOtp('');
-    setOtpSent(false);
     setAuthError(null);
   };
 
   const handleSendOtp = async () => {
+    if (tab !== 'email' && tab !== 'whatsapp') return;
+    const identifier = currentForm.identifier.trim();
     setAuthBusy(true);
     setAuthError(null);
     try {
       if (tab === 'email') {
-        await toolsApi.requestEmailOtp(identifier.trim());
+        await toolsApi.requestEmailOtp(identifier);
       } else {
-        await toolsApi.requestWhatsappOtp(identifier.trim());
+        await toolsApi.requestWhatsappOtp(identifier);
       }
-      setOtpSent(true);
+      updateCurrentForm({ otpSent: true });
     } catch (err: any) {
       setAuthError(err.message || 'Could not send OTP');
     } finally {
@@ -93,6 +111,8 @@ export const ToolsPage: React.FC<Props> = ({ onBackToHome }) => {
   };
 
   const handleVerifyOtp = async () => {
+    if (tab !== 'email' && tab !== 'whatsapp') return;
+    const { identifier, otp } = currentForm;
     setAuthBusy(true);
     setAuthError(null);
     try {
@@ -111,7 +131,8 @@ export const ToolsPage: React.FC<Props> = ({ onBackToHome }) => {
   const handleLogout = () => {
     toolsApi.logout();
     setUser(null);
-    resetAuthForm('email');
+    setOtpForms({ email: { ...EMPTY_OTP_FORM }, whatsapp: { ...EMPTY_OTP_FORM } });
+    switchTab('email');
   };
 
   return (
@@ -145,7 +166,7 @@ export const ToolsPage: React.FC<Props> = ({ onBackToHome }) => {
               ] as const).map(({ key, label, icon: Icon }) => (
                 <button
                   key={key}
-                  onClick={() => resetAuthForm(key)}
+                  onClick={() => switchTab(key)}
                   className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-semibold transition ${
                     tab === key ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:text-white'
                   }`}
@@ -160,27 +181,51 @@ export const ToolsPage: React.FC<Props> = ({ onBackToHome }) => {
             )}
 
             {tab === 'google' ? (
-              <div className="flex flex-col items-center gap-3 py-4">
+              // Distinct `key` vs. the form branch below forces React to fully
+              // unmount/remount rather than reuse this <div> across tab
+              // switches - without it, Google Identity Services' button (a
+              // real iframe it inserts outside React's tracking) never gets
+              // removed when switching tabs, since React only patches
+              // elements it recognizes as "the same node" and leaves foreign
+              // DOM content sitting on top of whatever renders next.
+              <div key="google-login" className="flex flex-col items-center gap-3 py-4">
                 <div ref={googleButtonRef} />
                 {authBusy && <p className="text-slate-400 text-sm">Signing you in...</p>}
               </div>
             ) : (
-              <div className="space-y-4">
+              <div key="otp-login" className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">
                     {tab === 'email' ? 'Email address' : 'Phone number'}
                   </label>
-                  <input
-                    type={tab === 'email' ? 'email' : 'tel'}
-                    value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
-                    disabled={otpSent}
-                    placeholder={tab === 'email' ? 'yourname@email.com' : '10-digit mobile number'}
-                    className="w-full rounded-xl bg-slate-800 border border-slate-700 px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 disabled:opacity-60"
-                  />
+                  {tab === 'email' ? (
+                    <input
+                      type="email"
+                      value={currentForm.identifier}
+                      onChange={(e) => updateCurrentForm({ identifier: e.target.value })}
+                      disabled={currentForm.otpSent}
+                      placeholder="yourname@email.com"
+                      className="w-full rounded-xl bg-slate-800 border border-slate-700 px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 disabled:opacity-60"
+                    />
+                  ) : (
+                    <div className="flex items-center rounded-xl bg-slate-800 border border-slate-700 focus-within:border-emerald-500 overflow-hidden">
+                      <span className="px-4 py-3 text-slate-400 font-medium border-r border-slate-700 select-none">+91</span>
+                      <input
+                        type="tel"
+                        value={currentForm.identifier}
+                        onChange={(e) => updateCurrentForm({ identifier: e.target.value })}
+                        disabled={currentForm.otpSent}
+                        placeholder="10-digit mobile number"
+                        className="flex-1 min-w-0 bg-transparent px-4 py-3 text-white placeholder-slate-500 focus:outline-none disabled:opacity-60"
+                      />
+                    </div>
+                  )}
+                  {tab === 'whatsapp' && (
+                    <p className="mt-1.5 text-xs text-slate-500">Indian numbers only for now - 10 digits, no country code.</p>
+                  )}
                 </div>
 
-                {otpSent && (
+                {currentForm.otpSent && (
                   <div>
                     <label className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">
                       Enter the 6-digit OTP
@@ -188,8 +233,8 @@ export const ToolsPage: React.FC<Props> = ({ onBackToHome }) => {
                     <input
                       type="text"
                       inputMode="numeric"
-                      value={otp}
-                      onChange={(e) => setOtp(e.target.value)}
+                      value={currentForm.otp}
+                      onChange={(e) => updateCurrentForm({ otp: e.target.value })}
                       placeholder="123456"
                       className="w-full rounded-xl bg-slate-800 border border-slate-700 px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 tracking-[0.3em] text-center"
                     />
@@ -197,15 +242,15 @@ export const ToolsPage: React.FC<Props> = ({ onBackToHome }) => {
                 )}
 
                 <button
-                  onClick={otpSent ? handleVerifyOtp : handleSendOtp}
-                  disabled={authBusy || !identifier.trim() || (otpSent && !otp.trim())}
+                  onClick={currentForm.otpSent ? handleVerifyOtp : handleSendOtp}
+                  disabled={authBusy || !currentForm.identifier.trim() || (currentForm.otpSent && !currentForm.otp.trim())}
                   className="w-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold py-3 rounded-xl transition"
                 >
-                  {authBusy ? 'Please wait...' : otpSent ? 'Verify & Continue' : 'Send OTP'}
+                  {authBusy ? 'Please wait...' : currentForm.otpSent ? 'Verify & Continue' : 'Send OTP'}
                 </button>
 
-                {otpSent && (
-                  <button onClick={() => setOtpSent(false)} className="w-full text-slate-400 hover:text-white text-sm transition">
+                {currentForm.otpSent && (
+                  <button onClick={() => updateCurrentForm({ otpSent: false })} className="w-full text-slate-400 hover:text-white text-sm transition">
                     Use a different {tab === 'email' ? 'email' : 'number'}
                   </button>
                 )}
