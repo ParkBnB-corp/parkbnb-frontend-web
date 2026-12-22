@@ -135,9 +135,9 @@ export const EchallanCheckPage: React.FC<Props> = ({ onBackToHome }) => {
                   {result.challans.map((c, i) => (
                     <div key={i} className="rounded-xl bg-slate-800/60 border border-slate-700 p-4 text-sm space-y-1">
                       {Object.entries(c).map(([k, v]) => (
-                        <div key={k} className="flex justify-between gap-4">
-                          <span className="text-slate-400">{k}</span>
-                          <span className="text-white font-medium text-right">{String(v)}</span>
+                        <div key={k} className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4">
+                          <span className="text-slate-400 shrink-0">{k}</span>
+                          <span className="text-white font-medium sm:text-right break-words">{String(v)}</span>
                         </div>
                       ))}
                     </div>

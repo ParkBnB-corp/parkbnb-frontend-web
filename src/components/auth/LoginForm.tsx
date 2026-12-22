@@ -68,10 +68,14 @@ export const LoginForm: React.FC<Props> = ({ onSuccess }) => {
           }
         },
       });
+      // GIS renderButton only accepts a fixed pixel width, not "100%" - on a
+      // narrow phone, a flat 280px would overflow the login modal/card
+      // padding. ~80px covers the modal's outer + card padding on mobile.
+      const safeWidth = Math.max(220, Math.min(window.innerWidth - 80, 280));
       window.google.accounts.id.renderButton(googleButtonRef.current, {
         theme: 'outline',
         size: 'large',
-        width: 280,
+        width: safeWidth,
       });
     }
 

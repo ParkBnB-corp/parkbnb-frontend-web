@@ -192,8 +192,8 @@ const SeoContent: React.FC = () => (
 );
 
 const Row: React.FC<{ label: string; value: string }> = ({ label, value }) => (
-  <div className="flex justify-between gap-4 py-1.5 border-b border-slate-800 last:border-0">
-    <span className="text-slate-400">{label}</span>
-    <span className="text-white font-medium text-right">{value}</span>
+  <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4 py-1.5 border-b border-slate-800 last:border-0">
+    <span className="text-slate-400 shrink-0">{label}</span>
+    <span className="text-white font-medium sm:text-right break-words">{value}</span>
   </div>
 );
