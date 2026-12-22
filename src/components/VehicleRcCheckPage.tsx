@@ -3,10 +3,8 @@ import { ArrowLeft, Car, Search, ShieldCheck } from 'lucide-react';
 import { toolsApi, ToolsUser, VehicleRcResult } from '../services/toolsApi';
 import { LoginModal } from './auth/LoginModal';
 import { SideAdLayout } from './ads/SideAdLayout';
+import { ADSENSE_SLOT_RC_LEFT, ADSENSE_SLOT_RC_RIGHT } from '../config/adsenseConfig';
 import { useSeoMeta } from '../hooks/useSeoMeta';
-
-const ADSENSE_SLOT_LEFT = (import.meta as any).env?.VITE_ADSENSE_SLOT_RC_LEFT || '';
-const ADSENSE_SLOT_RIGHT = (import.meta as any).env?.VITE_ADSENSE_SLOT_RC_RIGHT || '';
 
 interface Props {
   onBackToHome: () => void;
@@ -84,7 +82,7 @@ export const VehicleRcCheckPage: React.FC<Props> = ({ onBackToHome }) => {
       </header>
 
       <main>
-       <SideAdLayout leftSlotId={ADSENSE_SLOT_LEFT} rightSlotId={ADSENSE_SLOT_RIGHT}>
+       <SideAdLayout leftSlotId={ADSENSE_SLOT_RC_LEFT} rightSlotId={ADSENSE_SLOT_RC_RIGHT}>
         <div className="text-center mb-10">
           <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto mb-4">
             <Car className="w-7 h-7 text-emerald-400" />

@@ -1,16 +1,11 @@
 import React, { useEffect, useRef } from 'react';
+import { ADSENSE_CLIENT_ID } from '../../config/adsenseConfig';
 
 declare global {
   interface Window {
     adsbygoogle?: any[];
   }
 }
-
-// Google AdSense publisher/slot ids - unset until the parkbnb.space AdSense
-// account is approved (see TECH_DOC.md). Until then AdSlot renders a plain
-// placeholder instead of loading any ad script, so nothing breaks and no
-// fake/blank ad request ships to a real ad network.
-const ADSENSE_CLIENT_ID: string = (import.meta as any).env?.VITE_ADSENSE_CLIENT_ID || '';
 
 let scriptLoadStarted = false;
 function ensureAdSenseScriptLoaded(clientId: string) {
