@@ -262,12 +262,6 @@ export const App: React.FC = () => {
             </button>
           </div>
 
-          {/* Store Availability Pill */}
-          <div className="mt-8 flex items-center justify-center gap-2 text-xs text-slate-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            <span>Target SDK 36 • Android 16 Ready • Google Play In Review</span>
-          </div>
-
           {/* Key Metrics Bar */}
           <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
             <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800/80">
