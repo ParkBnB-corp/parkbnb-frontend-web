@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Car, Lock, Search, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Car, Search, ShieldCheck } from 'lucide-react';
 import { toolsApi, ToolsUser, VehicleRcResult } from '../services/toolsApi';
 import { LoginModal } from './auth/LoginModal';
 import { useSeoMeta } from '../hooks/useSeoMeta';
@@ -15,7 +15,7 @@ const FAQS = [
   },
   {
     q: 'Is this RC check free?',
-    a: 'Yes, the basic lookup is free. You just need to log in (email, WhatsApp, or Google) to view the full details - this keeps the service free of spam/bot abuse.',
+    a: 'Yes, completely free. You\'ll be asked to log in (email, WhatsApp, or Google) before we run the lookup - this keeps the service free of spam/bot abuse.',
   },
   {
     q: 'Where does this data come from?',
@@ -43,9 +43,7 @@ export const VehicleRcCheckPage: React.FC<Props> = ({ onBackToHome }) => {
     canonicalPath: '/vehicle-rc-check',
   });
 
-  const handleSearch = async () => {
-    const cleanPlate = plate.trim();
-    if (!cleanPlate) return;
+  const runSearch = async (cleanPlate: string) => {
     setBusy(true);
     setError(null);
     setResult(null);
@@ -56,6 +54,19 @@ export const VehicleRcCheckPage: React.FC<Props> = ({ onBackToHome }) => {
     } finally {
       setBusy(false);
     }
+  };
+
+  const handleSearch = () => {
+    const cleanPlate = plate.trim();
+    if (!cleanPlate) return;
+    // Require login before the lookup even runs, not just before showing
+    // the result - the backend has no separate "preview" response tier, so
+    // gating after the fact was only a cosmetic blur anyone could bypass.
+    if (!user) {
+      setShowLogin(true);
+      return;
+    }
+    runSearch(cleanPlate);
   };
 
   return (
@@ -97,47 +108,30 @@ export const VehicleRcCheckPage: React.FC<Props> = ({ onBackToHome }) => {
             <Search className="w-5 h-5" /> {busy ? 'Searching...' : 'Check RC Details'}
           </button>
         </div>
+        {!user && (
+          <p className="text-center text-xs text-slate-500 mt-3">Free - you'll be asked to log in (email, WhatsApp, or Google) before results are shown.</p>
+        )}
 
         {error && (
           <div className="mt-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3">{error}</div>
         )}
 
         {result && (
-          <div className="mt-6 rounded-3xl bg-slate-900 border border-slate-800 p-6 sm:p-8 relative overflow-hidden">
-            <div className="space-y-2 text-sm">
-              <Row label="Vehicle Number" value={result.vehicleNumber} />
-              <Row label="Make / Model" value={[result.make, result.model, result.variant].filter(Boolean).join(' ') || '—'} />
-              <Row label="Fuel Type" value={result.fuelType} />
-              <Row label="Vehicle Class" value={result.vehicleClass} />
-              <Row label="RTO" value={result.rto} />
-            </div>
-
-            {/* Gated section - blurred + overlaid with a login CTA until logged in, mirroring the
-                Spinny/ParkPlus-style "search free, log in to see full details" pattern. */}
-            <div className="relative mt-4">
-              <div className={user ? 'space-y-2 text-sm' : 'space-y-2 text-sm blur-sm select-none pointer-events-none'}>
-                <Row label="Color" value={result.color} />
-                <Row label="Registration Date" value={result.registrationDate} />
-                <Row label="RC Status" value={result.rcStatus} />
-                <Row label="Owner (masked)" value={result.ownerNameMasked} />
-                <Row
-                  label="Insurance"
-                  value={`${result.insurance.provider} · ${result.insurance.status} · valid until ${result.insurance.validUntil}`}
-                />
-                <Row label="PUC Certificate" value={result.puc.certificateNumberMasked} />
-              </div>
-
-              {!user && (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <button
-                    onClick={() => setShowLogin(true)}
-                    className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3 rounded-xl shadow-xl transition"
-                  >
-                    <Lock className="w-4 h-4" /> Login to View Full Details
-                  </button>
-                </div>
-              )}
-            </div>
+          <div className="mt-6 rounded-3xl bg-slate-900 border border-slate-800 p-6 sm:p-8 space-y-2 text-sm">
+            <Row label="Vehicle Number" value={result.vehicleNumber} />
+            <Row label="Make / Model" value={[result.make, result.model, result.variant].filter(Boolean).join(' ') || '—'} />
+            <Row label="Fuel Type" value={result.fuelType} />
+            <Row label="Vehicle Class" value={result.vehicleClass} />
+            <Row label="RTO" value={result.rto} />
+            <Row label="Color" value={result.color} />
+            <Row label="Registration Date" value={result.registrationDate} />
+            <Row label="RC Status" value={result.rcStatus} />
+            <Row label="Owner (masked)" value={result.ownerNameMasked} />
+            <Row
+              label="Insurance"
+              value={`${result.insurance.provider} · ${result.insurance.status} · valid until ${result.insurance.validUntil}`}
+            />
+            <Row label="PUC Certificate" value={result.puc.certificateNumberMasked} />
           </div>
         )}
 
@@ -151,12 +145,13 @@ export const VehicleRcCheckPage: React.FC<Props> = ({ onBackToHome }) => {
 
       {showLogin && (
         <LoginModal
-          title="Login to view full RC details"
+          title="Login to check RC details"
           subtitle="Free - just verify with email, WhatsApp, or Google."
           onClose={() => setShowLogin(false)}
           onSuccess={(loggedInUser) => {
             setUser(loggedInUser);
             setShowLogin(false);
+            runSearch(plate.trim());
           }}
         />
       )}

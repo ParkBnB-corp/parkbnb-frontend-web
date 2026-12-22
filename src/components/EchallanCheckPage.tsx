@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, FileWarning, Lock, Search, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, FileWarning, Search, ShieldCheck } from 'lucide-react';
 import { toolsApi, ToolsUser, ChallanRecord } from '../services/toolsApi';
 import { LoginModal } from './auth/LoginModal';
 import { useSeoMeta } from '../hooks/useSeoMeta';
@@ -15,7 +15,7 @@ const FAQS = [
   },
   {
     q: 'Is checking e-Challan status free?',
-    a: 'Yes, the lookup itself is free. Log in (email, WhatsApp, or Google) to see the full itemized list of challans, if any.',
+    a: 'Yes, completely free. You\'ll be asked to log in (email, WhatsApp, or Google) before we run the lookup - this keeps the service free of spam/bot abuse.',
   },
   {
     q: 'Where does this data come from?',
@@ -43,9 +43,7 @@ export const EchallanCheckPage: React.FC<Props> = ({ onBackToHome }) => {
     canonicalPath: '/echallan-check',
   });
 
-  const handleSearch = async () => {
-    const cleanPlate = plate.trim();
-    if (!cleanPlate) return;
+  const runSearch = async (cleanPlate: string) => {
     setBusy(true);
     setError(null);
     setResult(null);
@@ -56,6 +54,19 @@ export const EchallanCheckPage: React.FC<Props> = ({ onBackToHome }) => {
     } finally {
       setBusy(false);
     }
+  };
+
+  const handleSearch = () => {
+    const cleanPlate = plate.trim();
+    if (!cleanPlate) return;
+    // Require login before the lookup even runs, not just before showing
+    // the result - the backend has no separate "preview" response tier, so
+    // gating after the fact was only a cosmetic blur anyone could bypass.
+    if (!user) {
+      setShowLogin(true);
+      return;
+    }
+    runSearch(cleanPlate);
   };
 
   const challanCount = result?.challans.length ?? 0;
@@ -98,6 +109,9 @@ export const EchallanCheckPage: React.FC<Props> = ({ onBackToHome }) => {
             <Search className="w-5 h-5" /> {busy ? 'Searching...' : 'Check Challan Status'}
           </button>
         </div>
+        {!user && (
+          <p className="text-center text-xs text-slate-500 mt-3">Free - you'll be asked to log in (email, WhatsApp, or Google) before results are shown.</p>
+        )}
 
         {error && (
           <div className="mt-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3">{error}</div>
@@ -114,31 +128,17 @@ export const EchallanCheckPage: React.FC<Props> = ({ onBackToHome }) => {
                 </p>
                 <p className="text-center text-xs text-slate-500 uppercase tracking-wide mb-5">Source: {result.source}</p>
 
-                {/* Gated section - same blur+overlay reveal pattern as the RC check page. */}
-                <div className="relative">
-                  <div className={user ? 'space-y-3' : 'space-y-3 blur-sm select-none pointer-events-none'}>
-                    {result.challans.map((c, i) => (
-                      <div key={i} className="rounded-xl bg-slate-800/60 border border-slate-700 p-4 text-sm space-y-1">
-                        {Object.entries(c).map(([k, v]) => (
-                          <div key={k} className="flex justify-between gap-4">
-                            <span className="text-slate-400">{k}</span>
-                            <span className="text-white font-medium text-right">{String(v)}</span>
-                          </div>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-
-                  {!user && (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <button
-                        onClick={() => setShowLogin(true)}
-                        className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-3 rounded-xl shadow-xl transition"
-                      >
-                        <Lock className="w-4 h-4" /> Login to View Full Details
-                      </button>
+                <div className="space-y-3">
+                  {result.challans.map((c, i) => (
+                    <div key={i} className="rounded-xl bg-slate-800/60 border border-slate-700 p-4 text-sm space-y-1">
+                      {Object.entries(c).map(([k, v]) => (
+                        <div key={k} className="flex justify-between gap-4">
+                          <span className="text-slate-400">{k}</span>
+                          <span className="text-white font-medium text-right">{String(v)}</span>
+                        </div>
+                      ))}
                     </div>
-                  )}
+                  ))}
                 </div>
               </>
             )}
@@ -155,12 +155,13 @@ export const EchallanCheckPage: React.FC<Props> = ({ onBackToHome }) => {
 
       {showLogin && (
         <LoginModal
-          title="Login to view full challan details"
+          title="Login to check challan status"
           subtitle="Free - just verify with email, WhatsApp, or Google."
           onClose={() => setShowLogin(false)}
           onSuccess={(loggedInUser) => {
             setUser(loggedInUser);
             setShowLogin(false);
+            runSearch(plate.trim());
           }}
         />
       )}
