@@ -29,6 +29,7 @@ import { DeleteAccountPage } from './components/DeleteAccountPage';
 import { RegisterPage } from './components/RegisterPage';
 import { AdminPanel } from './components/AdminPanel';
 import { SharedSpotPage } from './components/SharedSpotPage';
+import { ToolsPage } from './components/ToolsPage';
 
 export const App: React.FC = () => {
   const [activeShowcaseTab, setActiveShowcaseTab] = useState<'spots' | 'garage' | 'host'>('spots');
@@ -110,6 +111,11 @@ export const App: React.FC = () => {
     return <RegisterPage onBackToHome={() => navigateTo('/')} />;
   }
 
+  const isToolsRoute = currentPath === '/tools' || currentPath === '/tools/' || currentPath.startsWith('/tools');
+  if (isToolsRoute) {
+    return <ToolsPage onBackToHome={() => navigateTo('/')} />;
+  }
+
   // Shared-parking-spot links, e.g. /s/SPOT-ABC123 - see components/SharedSpotPage.
   // Spot ids are uppercase (generateId() in the backend uppercases them), so
   // this extracts the id from the raw, case-preserved pathname - not from
@@ -182,6 +188,7 @@ export const App: React.FC = () => {
               <span className="text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30 px-1.5 py-0.2 rounded-md">Earn ₹15k</span>
             </a>
             <a href="#faqs" className="hover:text-emerald-400 transition-colors">FAQs</a>
+            <button onClick={() => navigateTo('/tools')} className="hover:text-emerald-400 transition-colors">Vehicle Tools</button>
             <button onClick={() => setIsPrivacyOpen(true)} className="hover:text-emerald-400 transition-colors">Privacy</button>
             <button onClick={() => setIsTermsOpen(true)} className="hover:text-emerald-400 transition-colors">Terms</button>
           </nav>
