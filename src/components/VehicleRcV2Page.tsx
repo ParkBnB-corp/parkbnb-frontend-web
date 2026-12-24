@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Car, Search } from 'lucide-react';
+import { ArrowLeft, Car, Search, ShieldCheck } from 'lucide-react';
 import { useSeoMeta } from '../hooks/useSeoMeta';
 
 interface Props {
@@ -95,19 +95,19 @@ const RESULT_ROWS: Array<[keyof MockRcResult, string]> = [
 
 export const VehicleRcV2Page: React.FC<Props> = ({ onBackToHome }) => {
   const [chassisNumber, setChassisNumber] = useState('');
-  const [engineNumber, setEngineNumber] = useState('');
+  const [engineLast5, setEngineLast5] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<MockRcResult | null>(null);
 
   useSeoMeta({
-    title: 'Vehicle RC Lookup (v2) | ParkBnB India',
-    description: 'Look up vehicle registration details by chassis and engine number.',
+    title: 'Verify Vehicle to Prevent Fraud | ParkBnB India',
+    description: 'Verify a vehicle by its chassis number and engine number before you buy - reveals the real registered number plate.',
     canonicalPath: '/vehicle-rc-v2',
   });
 
   const handleSearch = () => {
-    if (!chassisNumber.trim() || !engineNumber.trim()) return;
+    if (!chassisNumber.trim() || !engineLast5.trim()) return;
     setBusy(true);
     setError(null);
     setResult(null);
@@ -133,9 +133,20 @@ export const VehicleRcV2Page: React.FC<Props> = ({ onBackToHome }) => {
           <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mx-auto mb-4">
             <Car className="w-7 h-7 text-emerald-400" />
           </div>
-          <h1 className="text-2xl sm:text-4xl font-extrabold text-white">Vehicle RC Lookup</h1>
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-white">Verify Vehicle to Prevent Fraud</h1>
           <p className="text-slate-400 mt-3 max-w-xl mx-auto">
-            Look up a vehicle's registration details using its chassis and engine number.
+            Enter the chassis number and the last 5 digits of the engine number stamped on the vehicle. We'll show
+            you the full registered vehicle details, including its real number plate, so you can confirm it matches
+            what the seller is showing you before you buy.
+          </p>
+        </div>
+
+        <div className="rounded-3xl bg-amber-400/10 border border-amber-400/30 p-4 flex items-start gap-3 mb-6">
+          <ShieldCheck className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+          <p className="text-amber-200/90 text-sm">
+            A vehicle's chassis and engine numbers can't be faked as easily as a number plate. Checking them here
+            reveals the real registration - catching cases where a switched or fake plate is being used to hide a
+            vehicle's true identity.
           </p>
         </div>
 
@@ -154,23 +165,24 @@ export const VehicleRcV2Page: React.FC<Props> = ({ onBackToHome }) => {
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-400 mb-1.5 uppercase tracking-wide">
-              Engine Number
+              Engine Number (Last 5 Digits)
             </label>
             <input
               type="text"
-              value={engineNumber}
-              onChange={(e) => setEngineNumber(e.target.value.toUpperCase())}
+              value={engineLast5}
+              onChange={(e) => setEngineLast5(e.target.value.replace(/[^a-zA-Z0-9]/g, '').slice(0, 5))}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
               placeholder="e.g. 62242"
+              maxLength={5}
               className="w-full rounded-xl bg-slate-800 border border-slate-700 px-4 py-3.5 text-white placeholder-slate-500 uppercase tracking-wide focus:outline-none focus:border-emerald-500"
             />
           </div>
           <button
             onClick={handleSearch}
-            disabled={busy || !chassisNumber.trim() || !engineNumber.trim()}
+            disabled={busy || !chassisNumber.trim() || !engineLast5.trim()}
             className="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold px-6 py-3.5 rounded-xl transition"
           >
-            <Search className="w-5 h-5" /> {busy ? 'Searching...' : 'Check RC Details'}
+            <Search className="w-5 h-5" /> {busy ? 'Searching...' : 'Verify Vehicle'}
           </button>
         </div>
 

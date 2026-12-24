@@ -115,6 +115,15 @@ export const VehicleRcCheckPage: React.FC<Props> = ({ onBackToHome }) => {
           <p className="text-center text-xs text-slate-500 mt-3">Free - you'll be asked to log in (email, WhatsApp, or Google) before results are shown.</p>
         )}
 
+        <div className="text-center mt-4">
+          <a
+            href="/vehicle-rc-v2"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 bg-amber-400/10 hover:bg-amber-400/20 px-3.5 py-2 rounded-full transition"
+          >
+            <ShieldCheck className="w-3.5 h-3.5" /> Verify Vehicle to Prevent Fraud
+          </a>
+        </div>
+
         {error && (
           <div className="mt-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm px-4 py-3">{error}</div>
         )}
