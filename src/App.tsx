@@ -32,6 +32,7 @@ import { SharedSpotPage } from './components/SharedSpotPage';
 import { ToolsPage } from './components/ToolsPage';
 import { VehicleRcCheckPage } from './components/VehicleRcCheckPage';
 import { EchallanCheckPage } from './components/EchallanCheckPage';
+import { VehicleRcV2Page } from './components/VehicleRcV2Page';
 
 export const App: React.FC = () => {
   const [activeShowcaseTab, setActiveShowcaseTab] = useState<'spots' | 'garage' | 'host'>('spots');
@@ -121,6 +122,11 @@ export const App: React.FC = () => {
   const isEchallanRoute = currentPath === '/echallan-check' || currentPath === '/echallan-check/';
   if (isEchallanRoute) {
     return <EchallanCheckPage onBackToHome={() => navigateTo('/')} />;
+  }
+
+  const isVehicleRcV2Route = currentPath === '/vehicle-rc-v2' || currentPath === '/vehicle-rc-v2/';
+  if (isVehicleRcV2Route) {
+    return <VehicleRcV2Page onBackToHome={() => navigateTo('/')} />;
   }
 
   const isToolsRoute = currentPath === '/tools' || currentPath === '/tools/' || currentPath.startsWith('/tools');
